@@ -8,17 +8,25 @@ const runtime=()=>{let s=Math.floor((Date.now()-startTime)/1000);return `${Math.
 const clean=j=>(j||'').split('@')[0].split(':')[0],onoff=v=>v?'✅':'❌';
 function findStr(o,test){if(!o)return null;if(typeof o==='string')return test(o)?o:null;if(Array.isArray(o)){for(let x of o){let r=findStr(x,test);if(r)return r;}}if(typeof o==='object'){for(let k in o){let r=findStr(o[k],test);if(r)return r;}}return null;}
 
-app.get('/',(req,res)=>res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>HANDX BOT</title>
-<style>body{margin:0;font-family:Arial;background:linear-gradient(135deg,#0b141a,#075e54);color:#fff;text-align:center;padding:20px;min-height:100vh}.card{background:rgba(255,255,255,.08);max-width:430px;margin:25px auto;padding:28px 20px;border-radius:22px}input,button{padding:16px;width:100%;border-radius:13px;border:0;margin:7px 0;font-size:17px;box-sizing:border-box}button{background:#25D366;font-weight:bold}#copyBtn{background:#fff;display:none}#code{font-size:36px;color:#25D366;font-weight:bold;letter-spacing:4px}.steps{text-align:left;background:rgba(0,0,0,.25);padding:14px;border-radius:14px;line-height:1.65}.thanks{display:none;background:#25D366;color:#062b1f;font-weight:bold;padding:13px;border-radius:13px;margin:12px 0}a{color:#69f0ae}</style></head>
-<body><div class="card"><div style="font-size:58px">🤖</div><h1>HANDX BOT</h1><p>Fast • Free • Powerful WhatsApp Bot</p>
-<input id="num" type="tel" placeholder="2567xxxxxxxx"><button onclick="pair()">🔗 GET PAIRING CODE</button>
-<p id="msg"></p><div id="code"></div><button id="copyBtn" onclick="copyCode()">📋 COPY CODE</button>
-<div class="thanks" id="thanks">🎉 Thank you for choosing HANDX BOT!<br>After linking send <b>.menu</b> ❤️</div>
-<div class="steps"><b>📌 How to link:</b><br>1. Enter number with country code<br>2. Get and copy code<br>3. WhatsApp → Linked devices<br>4. Link with phone number<br>5. Paste code ✅</div>
-<p>✨ AI • Stickers • Music • Anti-delete<br>👑 Owner: <a href="https://wa.me/${OWNER}">HANDX TECH</a></p>
-<p>⚠️ Never share your pairing code<br>© HANDX TECH 🇺🇬</p></div>
-<script>let myCode='';async function pair(){let n=document.getElementById('num').value.replace(/\\D/g,'');if(n.length<10)return msg.innerText='❌ Enter correct number';msg.innerText='⏳ Generating...';code.innerText='';copyBtn.style.display='none';thanks.style.display='none';let d=await(await fetch('/pair?number='+n)).json();if(d.code){myCode=d.code;code.innerText=d.code;copyBtn.style.display='block';thanks.style.display='block';msg.innerText='✅ Copy quickly, code expires soon';}else msg.innerText='❌ '+(d.error||'Failed');}
-async function copyCode(){try{await navigator.clipboard.writeText(myCode);copyBtn.innerText='✅ COPIED!';setTimeout(()=>copyBtn.innerText='📋 COPY CODE',2000);}catch{prompt('Copy code:',myCode);}}</script></body></html>`));
+app.get('/',(req,res)=>res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>HANDX BOT V1</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#050505;color:#fff;padding-bottom:85px}.top{display:flex;justify-content:space-between;padding:18px;font-weight:bold}.logo{font-size:22px}.logo span{color:#ff1744}.hero{text-align:center;padding:25px 15px}.hero h1{font-size:34px;background:linear-gradient(90deg,#ff1744,#9c27b0);-webkit-background-clip:text;color:transparent}.stats{display:flex;gap:10px;padding:0 15px}.box{flex:1;background:#111;border:1px solid #333;border-radius:15px;padding:15px;text-align:center}.box b{font-size:24px;color:#ff4081}.card{margin:20px 15px;background:#0d0d0d;border:1px solid #333;border-radius:20px;padding:20px}input{width:100%;padding:15px;border-radius:12px;border:1px solid #444;background:#000;color:#fff;font-size:16px}button{width:100%;padding:16px;margin-top:15px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff1744,#9c27b0);color:#fff;font-size:17px;font-weight:bold}.tabs{display:flex;gap:10px}.tabs button{background:#1a1a1a}.tabs .on{background:linear-gradient(90deg,#ff1744,#9c27b0)}#code{text-align:center;font-size:34px;letter-spacing:4px;margin-top:18px;color:#00e676;font-weight:bold}#copyBtn{display:none;background:#fff;color:#000}.float{position:fixed;right:15px;bottom:100px;display:flex;flex-direction:column;gap:12px}.float a{width:55px;height:55px;border-radius:50%;background:linear-gradient(135deg,#ff1744,#9c27b0);display:flex;align-items:center;justify-content:center;font-size:25px;text-decoration:none}.nav{position:fixed;bottom:0;left:0;right:0;background:#0a0a0a;border-top:1px solid #333;display:flex;justify-content:space-around;padding:12px 0;font-size:12px;text-align:center}.nav a{color:#fff;text-decoration:none}.steps{line-height:1.7;color:#ddd}</style></head>
+<body><div class="top"><div class="logo">HANDX <span>BOT V1</span></div><div>☰</div></div>
+<div class="hero"><h1>Deploy HANDX BOT V1 Free</h1><p>Fast, free and easy WhatsApp bot pairing</p></div>
+<div class="stats"><div class="box"><b>${sessions.size}</b><br>Bots Paired</div><div class="box"><b>1</b><br>Servers</div><div class="box"><b>50</b><br>Available Slots</div></div>
+<div class="card" id="deploy"><h2>🚀 Deploy Your Bot</h2>
+<div class="tabs"><button class="on">Pair Code</button><button onclick="alert('QR coming soon')">QR Code</button></div>
+<p>Enter WhatsApp number with country code</p>
+<input id="num" type="tel" placeholder="2567XXXXXXXX">
+<button onclick="pair()">Generate Pairing Code</button>
+<p id="msg" style="text-align:center"></p><div id="code"></div>
+<button id="copyBtn" onclick="copyCode()">📋 COPY CODE</button>
+<p class="steps"><b>📌 How to link:</b><br>1. Enter number<br>2. Copy code<br>3. WhatsApp → Linked devices<br>4. Link with phone number<br>5. Paste code, then send .menu ✅</p>
+<p style="text-align:center">⚠️ Never share your pairing code<br>© HANDX TECH 🇺🇬</p></div>
+<div class="float"><a href="https://wa.me/${OWNER}">🎧</a><a href="https://chat.whatsapp.com/JeyFh34CWCbIha4YqF49dV">📢</a><a href="#deploy">➕</a></div>
+<div class="nav"><a href="#">🏠<br>Home</a><a href="#deploy">🤖<br>Deploy Bots</a><a href="#">⚙️<br>Bot Settings</a><a href="https://chat.whatsapp.com/JeyFh34CWCbIha4YqF49dV">👥<br>Community</a><a href="#">•••<br>More</a></div>
+<script>let myCode='';async function pair(){let n=document.getElementById('num').value.replace(/\\D/g,'');if(n.length<10)return msg.innerText='❌ Enter correct number';msg.innerText='⏳ Generating...';code.innerText='';copyBtn.style.display='none';let d=await(await fetch('/pair?number='+n)).json();if(d.code){myCode=d.code;code.innerText=d.code;copyBtn.style.display='block';msg.innerText='✅ Copy quickly, code expires soon';}else msg.innerText='❌ '+(d.error||'Failed');}
+async function copyCode(){try{await navigator.clipboard.writeText(myCode);copyBtn.innerText='✅ COPIED!';}catch{prompt('Copy code:',myCode);}}</script>
+</body></html>`));
 
 app.get('/pair',async(req,res)=>{let n=(req.query.number||'').replace(/\D/g,'');if(n.length<10)return res.json({error:'Enter correct number'});try{res.json({code:await startBot(n,true)});}catch{res.json({error:'Failed, try again'});}});
 
