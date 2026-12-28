@@ -143,6 +143,27 @@ async function startBot(number,wantCode=false){
     if(!audio)return reply('❌ Download failed, try another song');
     return sock.sendMessage(from,{audio:{url:audio},mimetype:'audio/mpeg',fileName:text+'.mp3'},{quoted:m});
    }
+   if(cmd==='video'||cmd==='ytmp4'){
+    await reply('🎬 Searching '+text);
+    let yt=null;
+    for(let u of ['https://api.siputzx.my.id/api/s/youtube?query='+encodeURIComponent(text),'https://api.ryzendesu.vip/api/search/youtube?query='+encodeURIComponent(text)]){
+     try{let d=await(await fetch(u,{signal:AbortSignal.timeout(20000)})).json();yt=findStr(d,x=>/youtube\.com\/watch|youtu\.be\//.test(x));if(yt)break;}catch{}
+    }
+    if(!yt&&/youtube\.com|youtu\.be/.test(text))yt=text;
+    if(!yt)return reply('❌ Video not found, try full name');
+    let video=null;
+    for(let u of [
+     'https://ytdl-neww.vercel.app/api/v3/ytmp4?url='+encodeURIComponent(yt),
+     'https://ytdl-neww.vercel.app/api/v2/ytmp4?url='+encodeURIComponent(yt),
+     'https://api.davidcyriltech.my.id/download/ytmp4?url='+encodeURIComponent(yt),
+     'https://api.giftedtech.my.id/api/download/dlmp4?apikey=gifted&url='+encodeURIComponent(yt),
+     'https://api.siputzx.my.id/api/d/ytmp4?url='+encodeURIComponent(yt)
+    ]){
+     try{let d=await(await fetch(u,{signal:AbortSignal.timeout(60000)})).json();video=findStr(d,x=>/^https?:\/\//.test(x)&&!/youtube\.com|youtu\.be|ytimg\.com|\.(jpg|png|webp|mp3)(\?|$)/i.test(x));if(video)break;}catch{}
+    }
+    if(!video)return reply('❌ Download failed, try shorter video');
+    return sock.sendMessage(from,{video:{url:video},caption:'🎬 '+text},{quoted:m});
+   }
    if(cmd==='sticker'){let q=ctx?.quotedMessage;if(!q?.imageMessage&&!m.message.imageMessage)return reply('Reply photo .sticker');let buf=await downloadMediaMessage({key:m.key,message:q||m.message},'buffer',{}),webp=await sharp(buf).resize(512,512,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).webp().toBuffer();return sock.sendMessage(from,{sticker:webp},{quoted:m});}
    if((cmd==='tagall'||cmd==='hidetag')&&isGroup){let meta=await sock.groupMetadata(from),men=meta.participants.map(p=>p.id);return sock.sendMessage(from,{text:cmd==='tagall'?`📢 *${text||'Attention'}*\n`+men.map(id=>'@'+clean(id)).join('\n'):(text||'👀'),mentions:men});}
    if(cmd==='groupinfo'&&isGroup){let meta=await sock.groupMetadata(from);return reply(`👥 *${meta.subject}*\nMembers: ${meta.participants.length}`);}
@@ -150,7 +171,7 @@ async function startBot(number,wantCode=false){
    if(cmd==='mute'&&isGroup){await sock.groupSettingUpdate(from,'announcement');return reply('🔇 Muted');}
    if(cmd==='unmute'&&isGroup){await sock.groupSettingUpdate(from,'not_announcement');return reply('🔊 Unmuted');}
    if(cmd==='vv'){let vo=ctx?.quotedMessage?.viewOnceMessageV2?.message||ctx?.quotedMessage?.viewOnceMessage?.message;if(!vo)return reply('Reply view-once .vv');let buf=await downloadMediaMessage({key:m.key,message:vo},'buffer',{});if(vo.imageMessage)return sock.sendMessage(from,{image:buf,caption:'👁 View Once'});if(vo.videoMessage)return sock.sendMessage(from,{video:buf,caption:'👁 View Once'});}
-   if(cmd==='menu')return sock.sendMessage(from,{image:{url:s.img},caption:`╭━━〔 *${s.name}* 〕━━╮\n┃ 👤 @${sender}\n┃ 👑 ${OWNER}\n┃ ⏱ ${runtime()} 👥 ${sessions.size}\n╰━━━━━━━━━━━━╯\n┃ .ping .alive .settings\n┃ .ai .play .sticker .vv\n┃ .weather .translate .calc\n┃ .tagall .hidetag .kick\n┃ .antilink .welcome .setwelcome\n┃ .owner .pair .time\n🔗 ${BOT_LINK}\n> *HANDX TECH*`,mentions:[senderJid]},{quoted:m});
+   if(cmd==='menu')return sock.sendMessage(from,{image:{url:s.img},caption:`╭━━〔 *${s.name}* 〕━━╮\n┃ 👤 @${sender}\n┃ 👑 ${OWNER}\n┃ ⏱ ${runtime()} 👥 ${sessions.size}\n╰━━━━━━━━━━━━╯\n┃ .ping .alive .settings\n┃ .ai .play .video .sticker .vv\n┃ .weather .translate .calc\n┃ .tagall .hidetag .kick\n┃ .antilink .welcome .setwelcome\n┃ .owner .pair .time\n🔗 ${BOT_LINK}\n> *HANDX TECH*`,mentions:[senderJid]},{quoted:m});
   }catch(e){console.log(e);try{await reply('❌ Failed');}catch{}}
  });
  sock.ev.on('messages.update',async us=>{if(!S(number).antidelete)return;for(let u of us)if(u.update?.message===null&&msgStore.has(u.key.id)){let o=msgStore.get(u.key.id),t=o.message?.conversation||o.message?.extendedTextMessage?.text;if(t)await sock.sendMessage(u.key.remoteJid,{text:'🗑 *DELETED*\n'+t});}});
